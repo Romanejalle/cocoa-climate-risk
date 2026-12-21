@@ -1,0 +1,9 @@
+location,lat,lon,country,role
+kumasi,6.69,-1.62,Ghana,main
+sefwi_wiawso,6.21,-2.48,Ghana,main
+goaso,6.8,-2.52,Ghana,main
+soubre,5.79,-6.6,Cote d'Ivoire,main
+daloa,6.88,-6.45,Cote d'Ivoire,main
+abengourou,6.73,-3.5,Cote d'Ivoire,main
+akure,7.25,5.2,Nigeria,robustness
+mbalmayo,3.52,11.5,Cameroon,robustness
