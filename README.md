@@ -2,7 +2,11 @@
 
 Romane Jalle — Advanced Data Analytics, HEC Lausanne, autumn 2026
 
-**Question.** Do weather anomalies in the West African cocoa belt improve the out-of-sample prediction of 3-month cocoa price surges (a rise of at least 10%) beyond what market information already tells?
+**Question.** Do climate anomalies in the West African cocoa belt improve the out-of-sample prediction of 3-month surges in the international cocoa price beyond what the price history already tells?
+
+- *Surge:* a rise of at least 10% in the monthly World Bank cocoa price over the next three months.
+- *Climate anomalies:* real-time deviations of temperature and rainfall from their calendar-month normals at six locations in Côte d'Ivoire and Ghana, plus the ENSO index (ONI).
+- *Price history:* past returns, volatility, deviation from the 12-month average, and the calendar month.
 
 **Answer.** No. In a walk-forward evaluation over 2003–2026 (277 months), adding climate never improves the Brier score of a logistic regression, a random forest or a Gaussian-process classifier, and it significantly worsens it for the GP with an ARD kernel, a symptom of overfitting. No market-only model beats the naive forecast that predicts the historical surge frequency. The result holds with a 20% threshold, without the 2023–2026 crisis, with Nigeria and Cameroon added, and with a revised specification (market PCA, isotropic GP), where the climate effect becomes neutral.
 
