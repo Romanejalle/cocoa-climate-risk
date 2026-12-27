@@ -8,7 +8,7 @@ Romane Jalle — Advanced Data Analytics, HEC Lausanne, autumn 2026
 - *Climate anomalies:* real-time deviations of temperature and rainfall from their calendar-month normals at six locations in Côte d'Ivoire and Ghana, plus the ENSO index (ONI).
 - *Price history:* past returns, volatility, deviation from the 12-month average, and the calendar month.
 
-**Answer.** No. In a walk-forward evaluation over 2003–2026 (277 months), adding climate never improves the Brier score of a logistic regression, a random forest or a Gaussian-process classifier, and gains larger than about 3% of the naive Brier score are excluded. Climate significantly worsens the GP with an ARD kernel, a symptom of overfitting, and no market-only model beats the naive forecast that predicts the historical surge frequency. The result holds with a 20% threshold, without the 2023–2026 crisis, with Nigeria and Cameroon added, and with a revised specification (market PCA, isotropic GP), where the climate effect becomes neutral. The price shows no link with these anomalies, neither in the month they occur nor afterwards, which points to climate measures too coarse to capture the weather that matters rather than to a market that prices it first.
+**Answer.** No. In a walk-forward evaluation over 2003–2026 (277 months), adding climate never improves the Brier score of a logistic regression, a random forest or a Gaussian-process classifier, and gains larger than about 3% of the naive Brier score are excluded. Climate significantly worsens the GP with an ARD kernel, a symptom of overfitting. No market-only model beats the naive forecast that predicts the historical surge frequency, and neither do the climate features used alone. The result holds with a 20% threshold, without the 2023–2026 crisis, with Nigeria and Cameroon added, and with a revised specification (market PCA, isotropic GP), where the climate effect becomes neutral. The price shows no link with these anomalies, neither in the month they occur nor afterwards: the anomalies carry no detectable information about the price, either because they are too coarse to capture the weather that matters or because monthly weather moves the price little.
 
 ## Paper and video
 
@@ -27,9 +27,10 @@ The notebooks in `code/` are run **in order**, each from top to bottom (*Kernel 
 | `04_eda.ipynb` | Exploratory figures F0–F4 | `figures/` | under 1 min |
 | `05_models.ipynb` | Walk-forward comparison of market-only vs market + climate, sanity checks, diagnostics | `results/`, `figures/`, `data/processed/predictions.csv` | 3–5 min |
 | `06_robustness.ipynb` | Four robustness variants and a market-vs-naive test | `results/robustness_*`, `figures/f10_robustness.pdf` | 7–10 min |
-| `07_diagnostics.ipynb` | Diagnostics of the main forecasts (no refit): detectable effect, 2023–2024 case study, Murphy decomposition, timing of the price response to weather | `results/detectable_effect.csv`, `results/case_2023_2024.csv`, `results/murphy_decomposition.csv`, `results/price_response_timing.csv`, `figures/f11_case_2023_2024.pdf`, `figures/f12_price_response_timing.pdf` | ~15 s |
+| `07_diagnostics.ipynb` | Further analyses of the null result: detectable effect, 2023–2024 case study, Murphy decomposition, timing of the price response to weather (from the saved forecasts and the monthly data), and climate-only models against the naive forecast (refitted) | `results/detectable_effect.csv`, `results/case_2023_2024.csv`, `results/murphy_decomposition.csv`, `results/price_response_timing.csv`, `results/climate_only.csv`, `figures/f11_case_2023_2024.pdf`, `figures/f12_price_response_timing.pdf` | about 1 min |
 
 Total: about 15 minutes on Nuvolos (no GPU needed).
+Reproducibility check: a fresh clone of the repository, with notebooks 01–07 rerun in order, reproduces every file in `results/` and `data/processed/` exactly.
 
 **On Nuvolos**, open each notebook from `code/` and run it. **On another machine** (Python 3.12):
 
