@@ -11,7 +11,7 @@ from sklearn.gaussian_process.kernels import RBF, ConstantKernel
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
-from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.metrics import average_precision_score, brier_score_loss, f1_score, precision_score, recall_score, roc_auc_score
 
 # Colour roles: a colour-blind-checked categorical palette, always used in this fixed order
 BLUE, ORANGE, AQUA, RED = "#257de0", "#f47230", "#00b894", "#ec4647"
@@ -75,6 +75,49 @@ def probability_scores(y, p):
     """Brier score (lower is better), PR-AUC and ROC-AUC (higher is better) of probabilities p."""
     return {"brier": brier_score_loss(y, p), "pr_auc": average_precision_score(y, p), "roc_auc": roc_auc_score(y, p)}
 
+
+
+def score_table(pred):
+    """One row per model and feature set: Brier, Brier skill against the naive forecast, PR-AUC, ROC-AUC, and
+    precision / recall / F1 of an alert raised when the probability exceeds the training surge rate.
+    `pred` has columns model, set, p, y, train_rate and must contain the "Naive" model."""
+    naive = pred[pred["model"] == "Naive"]
+    naive_brier = brier_score_loss(naive["y"], naive["p"])
+    rows = []
+    for (name, fs), g in pred.groupby(["model", "set"], sort=False):
+        s = probability_scores(g["y"], g["p"])
+        row = {"model": name, "set": fs, "brier": s["brier"], "brier_skill": 1 - s["brier"] / naive_brier}
+        if name != "Naive":                                    # a constant forecast does not rank months: no AUC, no alerts
+            alert = g["p"] > g["train_rate"]
+            row.update(pr_auc=s["pr_auc"], roc_auc=s["roc_auc"], precision=precision_score(g["y"], alert, zero_division=0),
+                       recall=recall_score(g["y"], alert), f1=f1_score(g["y"], alert))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def climate_gain(pred, block=12, n_boot=2000, seed=42, level=0.95):
+    """Paired block-bootstrap test of adding climate, per model: Brier improvement (A - B) and PR-AUC gain (B - A).
+    Positive = climate helps. A and B are scored on the same resampled months in every draw.
+    `pred` has columns date, model, set ("A" / "B"), p, y."""
+    pred = pred[pred["set"].isin(["A", "B"])]
+    wide = pred.pivot_table(index=["date", "model"], columns="set", values="p").reset_index()
+    wide = wide.merge(pred.drop_duplicates("date")[["date", "y"]], on="date").sort_values(["model", "date"])
+    tail = (1 - level) / 2 * 100
+    rows = []
+    for name, g in wide.groupby("model", sort=False):
+        yy, pa, pb = g["y"].to_numpy(), g["A"].to_numpy(), g["B"].to_numpy()
+
+        def gains(i):
+            a, b = probability_scores(yy[i], pa[i]), probability_scores(yy[i], pb[i])
+            return a["brier"] - b["brier"], b["pr_auc"] - a["pr_auc"]
+
+        point = gains(np.arange(len(yy)))
+        boot = np.array([gains(i) for i in block_bootstrap_indices(len(yy), block, n_boot, seed) if yy[i].any()])
+        for k, metric in enumerate(["Brier improvement (A - B)", "PR-AUC gain (B - A)"]):
+            lo, hi = np.percentile(boot[:, k], [tail, 100 - tail])
+            rows.append({"model": name, "metric": metric, "estimate": point[k], "ci_low": lo, "ci_high": hi,
+                         "share_of_resamples_above_0": (boot[:, k] > 0).mean(), "ci_excludes_0": lo > 0 or hi < 0})
+    return pd.DataFrame(rows)
 
 # ---------------------------------------------------------------------------
 # Modelling tools shared by 05_models and 06_robustness
