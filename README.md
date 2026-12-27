@@ -13,7 +13,7 @@ Romane Jalle — Advanced Data Analytics, HEC Lausanne, autumn 2026
 ## Paper and video
 
 - **Paper:** [`paper.pdf`](paper.pdf), SIAM format.
-- **Video:** [link to the recording](URL) (about 15 minutes).
+- **Video:** [link to the recording](https://youtu.be/emO3fnb_nyQ) (about 15 minutes).
 
 ## How to run
 
