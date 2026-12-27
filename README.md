@@ -22,6 +22,7 @@ The notebooks in `code/` are run **in order**, each from top to bottom (*Kernel 
 | `04_eda.ipynb` | Exploratory figures F0–F4 | `figures/` | under 1 min |
 | `05_models.ipynb` | Walk-forward comparison of market-only vs market + climate, sanity checks, diagnostics | `results/`, `figures/`, `data/processed/predictions.csv` | 3–5 min |
 | `06_robustness.ipynb` | Four robustness variants and a market-vs-naive test | `results/robustness_*`, `figures/f10_robustness.pdf` | 7–10 min |
+| `07_diagnostics.ipynb` | Diagnostics of the main forecasts (no refit): detectable effect, 2023–2024 case study, Murphy decomposition of the Brier score | `results/detectable_effect.csv`, `results/case_2023_2024.csv`, `results/murphy_decomposition.csv`, `figures/f11_case_2023_2024.pdf` | ~10 s |
 
 Total: about 15 minutes on Nuvolos (no GPU needed).
 
