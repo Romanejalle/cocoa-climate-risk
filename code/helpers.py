@@ -196,3 +196,13 @@ def walk_forward_predict(name, feat, y, market_cols, climate_cols=None, market_p
         rows.append(pd.DataFrame({"date": feat.index[test], "p": p, "y": y[test], "train_rate": y[train].mean()}))
         fits.append({"year": year, "best": best, "model": model, "prep": prep})
     return pd.concat(rows, ignore_index=True), fits
+
+def realtime_anomaly(x, min_years=5):
+    """Real-time anomaly: value minus the mean of the same calendar month in PREVIOUS years only.
+
+    Needs at least `min_years` earlier years of that calendar month (NaN before), so no value
+    uses information from its own year or later. Used by 03 (features) and 07 (C4).
+    """
+    past_mean = x.groupby(x.index.month).transform(
+        lambda s: s.shift(1).expanding(min_periods=min_years).mean())
+    return x - past_mean
